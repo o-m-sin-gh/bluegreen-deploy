@@ -1,0 +1,30 @@
+# Environment variables & secrets (Constraint: never commit secrets or local .env)
+.env
+.env.tmp
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Data, test output & temporary monitor logs
+tools/data/*
+# Published benchmark results (referenced by README and docs/results.md)
+!tools/data/naive.csv
+!tools/data/bluegreen.csv
+!tools/data/latency_comparison.png
+logs/
+*.log
+
+# Docker temporary volumes / overrides
+.docker/
+docker-compose.override.yml
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,74 @@
+# ==============================================================================
+# Zero-Downtime Blue-Green Deployment Architecture
+# ==============================================================================
+# Security & Network Isolation:
+# - Only Nginx publishes a port on the host (PUBLIC_PORT -> container 80).
+# - Both Flask app instances (blue & green) exist solely on the internal network.
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # Nginx Reverse Proxy
+  # ----------------------------------------------------------------------------
+  nginx:
+    image: nginx:alpine
+    container_name: bg_nginx
+    ports:
+      - "${PUBLIC_PORT:-8080}:80"
+    volumes:
+      # Bind-mount conf.d so switch.sh can update active_upstream.conf dynamically
+      - ./nginx/conf.d:/etc/nginx/conf.d:rw
+    depends_on:
+      - app_blue
+      - app_green
+    networks:
+      - app_network
+    restart: unless-stopped
+
+  # ----------------------------------------------------------------------------
+  # Blue Application Instance
+  # ----------------------------------------------------------------------------
+  app_blue:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: bg_app_blue
+    environment:
+      - APP_COLOR=blue
+      - APP_VERSION=${BLUE_VERSION:-1.0.0}
+      - PORT=8000
+    networks:
+      - app_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # ----------------------------------------------------------------------------
+  # Green Application Instance
+  # ----------------------------------------------------------------------------
+  app_green:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: bg_app_green
+    environment:
+      - APP_COLOR=green
+      - APP_VERSION=${GREEN_VERSION:-1.0.0}
+      - PORT=8000
+    networks:
+      - app_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  app_network:
+    driver: bridge

@@ -1,0 +1,5 @@
+# Enforce LF endings on shell scripts so they run smoothly in Linux/Docker/WSL/Git Bash
+*.sh text eol=lf
+*.py text
+*.conf text
+*.md text

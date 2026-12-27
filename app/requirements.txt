@@ -1,0 +1,4 @@
+# Production WSGI server and microframework
+# Kept minimal to optimize container image size and RAM usage on laptops
+Flask==3.0.3
+gunicorn==22.0.0

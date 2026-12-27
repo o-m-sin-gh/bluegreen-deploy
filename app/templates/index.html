@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-Downtime Deployment — Live Status</title>
+  <style>
+    :root {
+      --blue-bg: #0f172a;
+      --blue-accent: #2563eb;
+      --green-bg: #064e3b;
+      --green-accent: #10b981;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: {% if color == 'green' %}#022c22{% else %}#0b1329{% endif %};
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 2.5rem 3rem;
+      max-width: 520px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      padding: 0.4rem 1.2rem;
+      border-radius: 9999px;
+      margin-bottom: 1.5rem;
+      background: {% if color == 'green' %}var(--green-accent){% else %}var(--blue-accent){% endif %};
+      color: #ffffff;
+      box-shadow: 0 0 20px {% if color == 'green' %}rgba(16,185,129,0.5){% else %}rgba(37,99,235,0.5){% endif %};
+    }
+    h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    p.subtitle {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      text-align: left;
+      margin-bottom: 2rem;
+    }
+    .stat-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      font-family: monospace;
+      word-break: break-all;
+    }
+    .footer {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">{{ color }} deployment</div>
+    <h1>Active Environment</h1>
+    <p class="subtitle">Traffic routed through Nginx zero-downtime reverse proxy</p>
+
+    <div class="grid">
+      <div class="stat-box">
+        <div class="stat-label">Application Version</div>
+        <div class="stat-value">v{{ version }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Instance Color</div>
+        <div class="stat-value" style="color: {% if color == 'green' %}#34d399{% else %}#60a5fa{% endif %};">{{ color|upper }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Container ID</div>
+        <div class="stat-value">{{ hostname }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Client IP</div>
+        <div class="stat-value">{{ client_ip }}</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Server Time (UTC): {{ timestamp }}
+    </div>
+  </div>
+</body>
+</html>
